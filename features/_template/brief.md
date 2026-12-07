@@ -1,11 +1,12 @@
 # Feature brief: FILL IN name
 
-Copy the `_template` folder to `features/<slug>/` (lowercase, hyphens) and fill this in. Keep it to one page. The AI reads this first.
+owner: FILL IN, the person who approves changes to this feature's files, named as in `git config user.name`
+
+Copy the `_template` folder to `features/<slug>/` (lowercase, hyphens) and fill this in. Keep it to one page. The AI reads this first. When an entry this feature cites is replaced, the health check puts the files citing it on the owner's list in `brain/waiting.md`.
 
 | Field | Value |
 |---|---|
 | Slug | FILL IN, for example `partial-refunds` |
-| Owner | FILL IN, a named person |
 | Scope | FILL IN, for example `product: payments, area: refunds` |
 | Date | FILL IN |
 

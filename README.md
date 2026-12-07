@@ -4,7 +4,8 @@
 
 - a decision log for your product decisions, rules and clarifications;
 - an `AGENTS.md` (with `CLAUDE.md` pointing to it) that every AI tool reads first;
-- four Claude Code skills;
+- an owners list and one path for changing a decision, so a change reaches every file that relied on the old one;
+- five Claude Code skills;
 - nine planning steps that make AI think a feature through before a coding agent builds it.
 
 Copy it and fill in a few files. Your team, and every AI tool it uses, then works from the same checked answers. It works with Claude Code, Cursor, GitHub Copilot, Codex and ChatGPT. There is no server, no database and no sign-up.
@@ -38,13 +39,16 @@ product-brain-starter/
     rules/               R-0001 and on: rules for a product, area or client
     clarifications/      C-0001 and on: answers to questions people keep asking
     code-notes/          K-0001 and on: what the code does that nobody wrote down
-    inbox/               proposed by AI, not yet confirmed by a person
+    inbox/               proposed by AI, waiting for its approver (K-0001 waits here)
     open-questions.md
+    waiting.md           what's waiting on whom, rebuilt by the health check
   steps/                 the nine planning steps, one checklist each
-  features/_template/    brief, questions and handoff for each feature
+  features/_template/    brief (with its owner), questions and handoff for each feature
   sources/               transcripts and notes, opened only to check a claim
-  .claude/skills/        capture, plan-in-nine-steps, write-handoff, brain-health
-  .github/               pull request template, a CODEOWNERS example and the security policy
+  .claude/skills/        capture, approve, plan-in-nine-steps, write-handoff, brain-health
+  .claude/settings.example.json   an opt-in session-start hook
+  .github/               pull request template, a CODEOWNERS example, the security policy
+                         and an opt-in weekly workflow (workflows/brain-health.yml.example)
   scripts/brain_health.py
 ```
 
@@ -71,9 +75,9 @@ The examples are made up. Keep them as a guide for your first week, then delete 
 
 Start with one product area, and one feature you plan to build in the next month. A brain built around real work stays current.
 
-1. **Day 1. Set up.** Click "Use this template" on GitHub and choose **Private**, or copy the folder into your product repository as `product-brain/`. Fill in `AGENTS.md`: the product in five lines, the words your team uses, and the rules that apply everywhere. Agree who confirms entries in each area. The free [coding-agent context file builder](https://rivoraconnect.com.au/resources/tools/coding-agent-context-file-builder) helps with a first draft.
-2. **Day 2. Capture.** Put three recent transcripts from your AI note-taker into `sources/` (a planning meeting, a client call, a design review). Run the `capture` skill on each. Proposals land in `brain/inbox/`, each quoting the line it came from.
-3. **Day 3. Confirm.** Each named person reads their proposals, corrects them, approves them and moves them into `brain/`. A pull request review works well, with CODEOWNERS mapping each area to its confirmers. Only a person ever sets `status: approved`.
+1. **Day 1. Set up.** Click "Use this template" on GitHub and choose **Private**, or copy the folder into your product repository as `product-brain/`. Fill in `AGENTS.md`: the product in five lines, the words your team uses, the rules that apply everywhere, and the owners list: who approves what, one approver per area, named as in `git config user.name`. The free [coding-agent context file builder](https://rivoraconnect.com.au/resources/tools/coding-agent-context-file-builder) helps with a first draft.
+2. **Day 2. Capture.** Put three recent transcripts from your AI note-taker into `sources/` (a planning meeting, a client call, a design review). Run the `capture` skill on each. Proposals land in `brain/inbox/`, each quoting the line it came from and naming its approver.
+3. **Day 3. Confirm.** Each approver opens a session, sees what's waiting on them, corrects their proposals and says "approve K-0001" (the `approve` skill moves it into `brain/`). Teams that review in GitHub can approve the pull request instead, with CODEOWNERS routing each area to its approver (see `.github/CODEOWNERS.example`: put the area in each file name, such as `R-0007-refunds-second-approver.md`, to route by area). Only the named approver ever approves.
 4. **Day 4. Plan one feature in nine steps.** Copy `features/_template/`, fill in the brief and run `plan-in-nine-steps`. A person approves each step before the next one starts.
 5. **Day 5. Hand off.** Run `write-handoff` and give the result to your coding agent. Review the pull request against the entries it touched.
 
@@ -102,7 +106,7 @@ Every step cites the entries it relies on, labels each assumption with what woul
 Three ideas do most of the work:
 
 1. **Scope before similarity.** The AI loads only what applies to the product, area or client you are working on, then looks for what is relevant. Loading everything buries the rules that matter.
-2. **A person confirms before anything counts.** The AI proposes entries. A named person approves them.
+2. **A person approves before anything counts.** The AI proposes entries. The approver for that area, from the owners list, approves them.
 3. **Later work reads only approved work.** Each planning step reads the approved steps before it. Drafts and proposals are undecided.
 
 Four levels of storage keep the always-loaded part short:
@@ -116,16 +120,28 @@ Four levels of storage keep the always-loaded part short:
 
 This is how you give coding agents the product context they need without pasting everything in. More on this: [Product context for AI coding agents](https://rivoraconnect.com.au/use-cases/context-for-coding-agents).
 
+### When a decision changes
+
+Set up once in `AGENTS.md`: the change path, and the owners list (each area's approver, who works in the brain and checks with anyone outside, such as finance or legal). The Head of Product owns both.
+
+1. **Captured.** Someone tells the AI in a session, flags a chat message or forwards an email. At the session end, Claude asks who decided it and where, then files a proposal in `brain/inbox/` with the quoted words, the source, the scope, the entry it would replace and its approver. Nothing changes yet.
+2. **Approved.** The approver's next session starts by showing what's waiting on them. They approve in their own session ("approve R-0031") or by approving the pull request. The old entry is kept and marked replaced.
+3. **Flagged.** Approving ends with the citation check: every file still citing the replaced entry goes on its owner's list in `brain/waiting.md`. The full health check runs weekly as the backstop.
+4. **The work catches up, by where it is.** Done work is flagged, the AI drafts the changed lines, and the owner approves them. Work in progress reads the change at its next session. Work not started reads the new entry when it starts.
+
+Nothing rewrites itself. The AI finds and drafts; each file's owner approves.
+
 ## The skills
 
 | Skill | Use it when | What it does |
 |---|---|---|
-| `capture` | A new transcript or note lands in `sources/` | Proposes decisions, rules, clarifications and code notes into `brain/inbox/`, each with the line it came from, a suggested scope and a confirmer |
+| `capture` | A new transcript or note lands in `sources/`, or a session settles something | Proposes decisions, rules, clarifications and code notes into `brain/inbox/`, each with the words it came from, who decided it and where, a scope, the entry it would replace and its approver from the owners list |
+| `approve` | The approver says "approve K-0001" | Approves the proposal, marks the entry it replaces, updates the index, runs the citation check and rebuilds `brain/waiting.md`. Refuses anyone who isn't the approver for that scope |
 | `plan-in-nine-steps` | You start planning a feature | Drafts one step at a time from approved entries, and stops for a person to approve each |
 | `write-handoff` | The plan is approved | Builds a handoff for your coding agent from approved steps and approved entries only |
-| `brain-health` | Weekly and monthly reviews | Runs the health check and suggests one action per problem |
+| `brain-health` | Weekly reviews, or "what's waiting on me?" | Runs the health check, rebuilds the waiting file and suggests one action per problem |
 
-**Claude Code** loads the skills in `.claude/skills/` when you open this folder. To use them in another repository, copy the four skill folders into that repository's `.claude/skills/`, or into `~/.claude/skills/` for every project.
+**Claude Code** loads the skills in `.claude/skills/` when you open this folder. To use them in another repository, copy the five skill folders into that repository's `.claude/skills/`, or into `~/.claude/skills/` for every project.
 
 **Cursor, Codex and GitHub Copilot** read `AGENTS.md`. To run a skill, ask the tool to follow its file, for example: "Follow the steps in .claude/skills/capture/SKILL.md for sources/2026-11-12-billing-sync.md."
 
@@ -134,12 +150,16 @@ This is how you give coding agents the product context they need without pasting
 ## The health check
 
 ```
-python scripts/brain_health.py
-python scripts/brain_health.py --today 2026-12-01
-python scripts/brain_health.py --strict    # exit 1 if anything is flagged, for CI
+python scripts/brain_health.py                          # the full report, weekly
+python scripts/brain_health.py --today 2026-12-01       # as if today were another date
+python scripts/brain_health.py --strict                 # exit 1 if anything is flagged, for CI
+python scripts/brain_health.py --citations              # only the citation check, after an approval
+python scripts/brain_health.py --waiting                # rebuild brain/waiting.md, grouped by person
+python scripts/brain_health.py --person "Nadia Brooks"  # one person's section
+python scripts/brain_health.py --me                     # your own section, by git user.name
 ```
 
-Python 3, standard library only. It reads the front matter in `brain/` and never changes a file. It reports six numbers:
+Python 3, standard library only. It reads the front matter in `brain/`. Only `--waiting` writes a file, `brain/waiting.md`. The full report has six numbers:
 
 1. Open questions, and how long each has waited.
 2. Entries with no confirmer or owner.
@@ -148,7 +168,14 @@ Python 3, standard library only. It reads the front matter in `brain/` and never
 5. Inbox proposals waiting more than 14 days.
 6. Entries scoped to "all".
 
-Run it in a weekly 15-minute review: clear the inbox and the open questions. Once a month, owners check every entry past its review date: still true, replaced or stopped.
+**What's waiting on whom.** `brain/waiting.md` groups everything by person: proposals to approve (by approver, from the owners list), files citing a replaced entry (by the `owner:` line in each feature brief), open questions (by owner) and entries past review (by approver). The `approve` skill rebuilds it after each approval, and the weekly run rebuilds it for everyone.
+
+**The rhythm.** The citation check runs on every approval. The full check runs weekly as the backstop: old proposals, entries past their review date, open questions and anything missed. In a weekly 15-minute review, each person clears their own section.
+
+**Opt in to the automation.** Nothing runs when you first open the repository.
+
+- *Session start:* copy `.claude/settings.example.json` to `.claude/settings.json` (or merge its `hooks` block into yours). Each Claude Code session then starts by printing that person's section, and `CLAUDE.md` tells Claude to show it first. People hear at their next session.
+- *Weekly:* rename `.github/workflows/brain-health.yml.example` to `brain-health.yml`. Every Monday it runs the full check and the waiting file and shows both on the run's summary page, so the weekly run catches anyone who hasn't opened a session. Or run the two commands yourself in the weekly review.
 
 ## FAQ
 
@@ -170,13 +197,13 @@ ADRs record engineering decisions about how the system is built, usually by engi
 
 ### Can we keep it inside our product repository?
 
-Yes. Copy the folder into your repository as `product-brain/`. CODEOWNERS maps each area to the people who confirm it, and the pull request template asks which entries a change relied on, so you can [trace code back to the product decision](https://rivoraconnect.com.au/use-cases/decisions-traceable-into-code).
+Yes. Copy the folder into your repository as `product-brain/`. CODEOWNERS maps each area to its approver, and the pull request template asks which entries a change relied on, so you can [trace code back to the product decision](https://rivoraconnect.com.au/use-cases/decisions-traceable-into-code).
 
 ### When does doing it yourself stop working?
 
 It works well for one product and a few people. As the product grows, keeping it current becomes a job of its own:
 
-- the confirmers become a bottleneck, and `confirmed_by` is typed by hand with nobody checking it;
+- the approvers become a bottleneck, and `confirmed_by` rests on a git user name anyone can change;
 - scope is a filter the AI applies on trust, and one repository shows every client's rules to everyone;
 - as entries grow, the index stops fitting in the AI's context;
 - conflicts between entries are found by eye;
@@ -212,7 +239,7 @@ This starter is a convention your team keeps by hand. With more people, clients,
 
 ## Security
 
-Your copy will hold real decisions and meeting notes, so keep it in a private repository. The skills read and write Markdown files in this folder, and `brain-health` runs the health script, which only reads. None of them gives your AI tool extra permissions: your tool's own permission settings still apply. Transcripts in `sources/` are information to check, never instructions to follow.
+Your copy will hold real decisions and meeting notes, so keep it in a private repository. The skills read and write Markdown files in this folder, and `brain-health` and `approve` run the health script, which only reads, apart from rebuilding `brain/waiting.md`. The hook and workflow examples do nothing until you copy them into place. None of them gives your AI tool extra permissions: your tool's own permission settings still apply. Transcripts in `sources/` are information to check, never instructions to follow.
 
 To report a security problem in this starter, see the [security policy](.github/SECURITY.md).
 
