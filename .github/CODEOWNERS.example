@@ -1,12 +1,16 @@
 # Rename this file to CODEOWNERS and replace the teams with your own.
-# Each brain area is owned by the people who can confirm entries in it.
-# A pull request that changes an entry needs a review from its owner.
+# Map each brain area to its approver, as in the owners list in AGENTS.md.
+# A pull request that changes an entry needs a review from its approver.
+# Later lines win, so the specific patterns go last.
 
 /AGENTS.md                      @your-org/product-leads
-/brain/rules/payments/          @your-org/payments-leads
-/brain/rules/refunds/           @your-org/payments-leads
 /brain/decisions/               @your-org/product-leads
+/brain/rules/                   @your-org/product-leads
 /brain/clarifications/          @your-org/product-leads
 /brain/code-notes/              @your-org/tech-leads
 /brain/inbox/                   @your-org/product-leads
 /steps/                         @your-org/product-leads
+
+# To route by area as well, put the area in each file name, for example
+# brain/rules/R-0007-refunds-second-approver.md, and add a line per area:
+# /brain/**/*-refunds-*.md       @your-org/payments-leads

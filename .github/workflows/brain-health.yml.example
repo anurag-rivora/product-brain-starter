@@ -1,0 +1,37 @@
+# The weekly health check, as a GitHub Actions example. Nothing runs until you
+# rename this file to brain-health.yml.
+#
+# Every Monday it runs the full health check (old proposals, entries past
+# review, open questions and anything the citation check missed) and rebuilds
+# the waiting file. Both appear on the run's summary page. It only reads the
+# repository: to keep brain/waiting.md committed, rebuild it in your weekly
+# review with `python scripts/brain_health.py --waiting` and commit it.
+
+name: Brain health (weekly)
+
+on:
+  schedule:
+    - cron: "0 22 * * 0"   # Sunday 22:00 UTC, Monday morning in eastern Australia. Change to suit.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Full health check and what's waiting on whom
+        run: |
+          {
+            echo '## Product brain health'
+            echo '```'
+            python scripts/brain_health.py
+            echo '```'
+            python scripts/brain_health.py --waiting > /dev/null
+            cat brain/waiting.md
+          } >> "$GITHUB_STEP_SUMMARY"
