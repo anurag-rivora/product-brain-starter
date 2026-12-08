@@ -79,7 +79,7 @@ Start with one product area, and one feature you plan to build in the next month
 
 1. **Day 1. Set up.** Click "Use this template" on GitHub and choose **Private**, or copy the folder into your product repository as `product-brain/`. Fill in `AGENTS.md`: the product in five lines, the words your team uses, the rules that apply everywhere, and the owners list: who approves what, one approver per area, named as in `git config user.name`. The free [coding-agent context file builder](https://rivoraconnect.com.au/resources/tools/coding-agent-context-file-builder) helps with a first draft.
 2. **Day 2. Capture.** Put three recent transcripts from your AI note-taker into `sources/` (a planning meeting, a client call, a design review). Run the `capture` skill on each. Proposals land in `brain/inbox/`, each quoting the line it came from and naming its approver.
-3. **Day 3. Confirm.** Each approver opens a session, sees what's waiting on them, corrects their proposals and says "approve K-0001" (the `approve` skill moves it into `brain/`). Teams that review in GitHub can approve the pull request instead, with CODEOWNERS routing each area to its approver (see `.github/CODEOWNERS.example`: put the area in each file name, such as `R-0007-refunds-second-approver.md`, to route by area). Only the named approver ever approves.
+3. **Day 3. Confirm.** Each approver opens a session, sees what's waiting on them, corrects their proposals and says "approve K-0001" (the `approve` skill moves it into `brain/`). Teams that review in GitHub can approve the pull request instead, with CODEOWNERS routing each area to its approver (see `.github/CODEOWNERS.example`: put the area in each file name, such as `R-0007-refunds-second-approver.md`, to route by area). Only the named approver approves. In a session, the `approve` skill checks your `git config user.name` against the owners list. That's a convention your team keeps, since anyone can change their git name. For a check GitHub enforces, approve through pull requests, with CODEOWNERS and a branch rule that requires a code owner's review.
 4. **Day 4. Plan one feature in nine steps.** Copy `features/_template/`, fill in the brief and run `plan-in-nine-steps`. A person approves each step before the next one starts.
 5. **Day 5. Hand off.** Run `write-handoff` and give the result to your coding agent. Review the pull request against the entries it touched.
 
@@ -140,7 +140,7 @@ To see the whole route on one rule, open the [Paperbark example](https://github.
 | Skill | Use it when | What it does |
 |---|---|---|
 | `capture` | A new transcript or note lands in `sources/`, or a session settles something | Proposes decisions, rules, clarifications and code notes into `brain/inbox/`, each with the words it came from, who decided it and where, a scope, the entry it would replace and its approver from the owners list |
-| `approve` | The approver says "approve K-0001" | Approves the proposal, marks the entry it replaces, updates the index, runs the citation check and rebuilds `brain/waiting.md`. Refuses anyone who isn't the approver for that scope |
+| `approve` | The approver says "approve K-0001" | Approves the proposal, marks the entry it replaces, updates the index, runs the citation check and rebuilds `brain/waiting.md`. Refuses anyone whose `git config user.name` isn't the approver for that scope. It's a convention, since anyone can change their git name |
 | `plan-in-nine-steps` | You start planning a feature | Drafts one step at a time from approved entries, and stops for a person to approve each |
 | `write-handoff` | The plan is approved | Builds a handoff for your coding agent from approved steps and approved entries only |
 | `brain-health` | Weekly reviews, or "what's waiting on me?" | Runs the health check, rebuilds the waiting file and suggests one action per problem |
@@ -205,8 +205,10 @@ Yes. Copy the folder into your repository as `product-brain/`. CODEOWNERS maps e
 
 ### When does doing it yourself stop working?
 
-It works well for one product and a few people. As the product grows, keeping it current becomes a job of its own:
+It works well for one product and a few people who work in git. As the product grows, keeping it current becomes a job of its own:
 
+- the people who decide don't all work in git: their specs live in Confluence, Notion or Google Docs and their decisions in chat and meetings, so every answer from outside goes through someone who does;
+- more than one repository or product needs the same rules, and each copy drifts;
 - the approvers become a bottleneck, and `confirmed_by` rests on a git user name anyone can change;
 - scope is a filter the AI applies on trust, and one repository shows every client's rules to everyone;
 - as entries grow, the index stops fitting in the AI's context;
@@ -239,7 +241,15 @@ It works well for one product and a few people. As the product grows, keeping it
 
 ## When you outgrow it
 
-This starter is a convention your team keeps by hand. With more people, clients, products and AI tools, keeping it current gets hard. [Rivora Connect](https://rivoraconnect.com.au) is an AI product brain for product teams on established software. Your team designs each feature in Rivora, a person approves every part, a rule for one client stays with that client, and the next feature starts with everything your team confirmed. To talk through your setup, book a [free 30-minute session](https://rivoraconnect.com.au/free-session): your setup today, and where AI can help.
+This starter is a convention your team keeps by hand, in one repository, for people who work in git. That works well for one product and a few people. Bring in Rivora when the brain has to reach people and places a folder can't:
+
+- approvers sign in to Rivora, with no repository to open, so "confirmed by" is a person rather than a git name;
+- a rule saved for one product applies only to that product, each client can have its own workspace, and a rule marked confidential is kept from Claude, ChatGPT and other AI agents unless your account admin allows it;
+- capture starts where your team works: a person flags a Slack message, sends a meeting note or tells Claude, and none of it becomes memory until a person confirms it;
+- each part of a feature shows the sources it used;
+- stories go to Jira only after a person approves them, and coding agents get the approved plan with the decisions and rules attached.
+
+[Rivora Connect](https://rivoraconnect.com.au) is an AI product brain for product teams on established software. Your team designs each feature in Rivora: it drafts each part and asks the questions it can't answer, a person approves every part, and the next feature builds on what your team confirmed. To talk through your setup, book a [free 30-minute session](https://rivoraconnect.com.au/free-session): your setup today, and where AI can help.
 
 ## Security
 
