@@ -12,6 +12,8 @@ Copy it and fill in a few files. Your team, and every AI tool it uses, then work
 
 **The free guide:** [Start your product brain](https://rivoraconnect.com.au/resources/guides/start-your-product-brain) walks through everything this repository does, step by step, with pictures and prompts you can use today.
 
+**A worked example:** [Paperbark](https://github.com/anurag-rivora/product-brain-example) is a made-up billing company that set up its brain from this starter. Its repository shows the first 30 days, tag by tag, including one rule that changes and every file the change reached.
+
 > **What is an AI product brain?** A shared memory of how your product works: the decisions, rules, code knowledge and clarifications behind it, which people and AI tools draw on when they design and build each feature. See the [AI product brain glossary](https://rivoraconnect.com.au/glossary#ai-product-brain).
 
 ## Why it exists
@@ -130,6 +132,8 @@ Set up once in `AGENTS.md`: the change path, and the owners list (each area's ap
 4. **The work catches up, by where it is.** Done work is flagged, the AI drafts the changed lines, and the owner approves them. Work in progress reads the change at its next session. Work not started reads the new entry when it starts.
 
 Nothing rewrites itself. The AI finds and drafts; each file's owner approves.
+
+To see the whole route on one rule, open the [Paperbark example](https://github.com/anurag-rivora/product-brain-example) between the tags `before-the-change` and `day-30`.
 
 ## The skills
 
